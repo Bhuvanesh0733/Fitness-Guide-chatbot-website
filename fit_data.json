@@ -1,0 +1,29 @@
+{
+  "user": {
+    "name": "Bhuvanesh",
+    "email": "YOUR_GMAIL_HERE",
+    "goal": "Build muscle",
+    "weight_kg": 70,
+    "height_cm": 175,
+    "age": 22
+  },
+  "today": {
+    "steps": 7400,
+    "calories_burned": 520,
+    "active_minutes": 38,
+    "heart_rate_avg": 72,
+    "sleep_hours": 6.5,
+    "water_glasses": 5,
+    "workouts": [
+      {"name": "Morning Run", "duration_min": 25, "calories": 210},
+      {"name": "Push Day (Chest + Triceps)", "duration_min": 45, "calories": 310}
+    ]
+  },
+  "weekly": {
+    "steps":      [8200, 6100, 9300, 7400, 5800, 10200, 7400],
+    "calories":   [480,  390,  610,  520,  340,  720,   520],
+    "sleep":      [7.0,  6.0,  7.5,  6.5,  8.0,  7.0,   6.5],
+    "workouts":   [1,    0,    2,    1,    0,    2,     1]
+  },
+  "streak_days": [true, false, true, true, false, true, true]
+}

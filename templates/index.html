@@ -2,187 +2,172 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>FitGuide AI</title>
 <style>
-:root {
-  --bg:#f0f4f8;--surface:#fff;--surface2:#f8fafc;--border:#e2e8f0;
-  --text:#1a202c;--text2:#64748b;--accent:#7c3aed;--accent-light:#ede9fe;
-  --accent-dark:#6d28d9;--user-bubble:#7c3aed;--bot-bubble:#f1f5f9;
-  --bot-text:#1a202c;--shadow:0 4px 24px rgba(0,0,0,0.08);--r:16px;
-  --green:#10b981;--yellow:#f59e0b;--red:#ef4444;--blue:#3b82f6;
-}
-[data-theme="dark"] {
-  --bg:#0f172a;--surface:#1e293b;--surface2:#162032;--border:#334155;
-  --text:#f1f5f9;--text2:#94a3b8;--accent:#a78bfa;--accent-light:#2d1f6e;
-  --accent-dark:#7c3aed;--bot-bubble:#1e293b;--bot-text:#f1f5f9;
-  --shadow:0 4px 24px rgba(0,0,0,0.4);
-}
+:root{--bg:#f0f4f8;--surface:#fff;--surface2:#f8fafc;--border:#e2e8f0;--text:#1a202c;--text2:#64748b;--accent:#7c3aed;--al:#ede9fe;--ad:#6d28d9;--ub:#7c3aed;--bb:#f1f5f9;--bt:#1a202c;--sh:0 4px 24px rgba(0,0,0,.08);--r:16px;--green:#10b981;--yellow:#f59e0b;--red:#ef4444;--blue:#3b82f6}
+[data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface2:#162032;--border:#334155;--text:#f1f5f9;--text2:#94a3b8;--accent:#a78bfa;--al:#2d1f6e;--ad:#7c3aed;--bb:#1e293b;--bt:#f1f5f9;--sh:0 4px 24px rgba(0,0,0,.4)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;transition:background .3s,color .3s}
-.app{display:grid;grid-template-columns:260px 1fr 280px;grid-template-rows:100vh;gap:0;max-width:1400px;margin:0 auto}
-.panel{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.panel::-webkit-scrollbar{width:4px}
-.panel::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
-.card{background:var(--surface);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);border:1px solid var(--border)}
-.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);margin-bottom:12px}
+.app{display:grid;grid-template-columns:268px 1fr 284px;min-height:100vh}
+.panel{overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:10px}
+.panel::-webkit-scrollbar{width:3px}
+.panel::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.card{background:var(--surface);border-radius:var(--r);padding:13px;box-shadow:var(--sh);border:1px solid var(--border)}
+.ct{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);margin-bottom:9px}
 .chat-col{display:flex;flex-direction:column;border-left:1px solid var(--border);border-right:1px solid var(--border)}
-.chat-header{padding:14px 18px;background:var(--accent);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
-.header-left{display:flex;align-items:center;gap:10px}
-.bot-avatar{width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
-.header-left h1{font-size:15px;font-weight:700;color:#fff}
-.header-left p{font-size:11px;color:rgba(255,255,255,.7);margin-top:1px}
-.header-actions{display:flex;gap:6px;align-items:center}
-.icon-btn{background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:background .15s}
-.icon-btn:hover{background:rgba(255,255,255,.3)}
-.mode-btn{font-size:11px;padding:4px 10px;border-radius:20px;cursor:pointer;border:1px solid rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.15);transition:all .15s;white-space:nowrap}
-.mode-btn.ai{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.7)}
-.chatbox{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
-.chatbox::-webkit-scrollbar{width:4px}
-.chatbox::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
-.msg-wrap{display:flex;gap:8px;max-width:88%}
-.msg-wrap.user{align-self:flex-end;flex-direction:row-reverse}
-.msg-wrap.bot{align-self:flex-start}
-.av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:3px}
-.av.bot{background:var(--accent-light);color:var(--accent)}
-.av.user{background:var(--user-bubble);color:#fff}
-.msg-inner{display:flex;flex-direction:column;gap:5px}
-.bubble{padding:9px 13px;border-radius:16px;font-size:13.5px;line-height:1.55;word-break:break-word}
-.msg-wrap.user .bubble{background:var(--user-bubble);color:#fff;border-bottom-right-radius:3px}
-.msg-wrap.bot .bubble{background:var(--bot-bubble);color:var(--bot-text);border-bottom-left-radius:3px}
-.tip-card{background:var(--accent-light);border-left:3px solid var(--accent);border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--accent)}
-.tip-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;opacity:.7}
-.review-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:12px;color:var(--text2);font-style:italic}
-.msg-time{font-size:10px;color:var(--text2);padding:0 3px}
-.cat-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:8px;background:var(--accent-light);color:var(--accent);font-weight:600;text-transform:capitalize;margin-left:5px;vertical-align:middle}
-.typing-wrap{display:flex;gap:8px;align-self:flex-start}
-.typing{display:flex;gap:4px;align-items:center;padding:10px 13px;background:var(--bot-bubble);border-radius:16px;border-bottom-left-radius:3px}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--text2);animation:bounce 1.2s infinite}
+.chat-header{padding:12px 15px;background:var(--accent);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hl{display:flex;align-items:center;gap:8px}
+.bot-av{width:34px;height:34px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
+.hl h1{font-size:13.5px;font-weight:700;color:#fff}
+.hl p{font-size:10.5px;color:rgba(255,255,255,.7);margin-top:1px}
+.ha{display:flex;gap:5px;align-items:center}
+.ib{background:rgba(255,255,255,.15);border:none;color:#fff;width:29px;height:29px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.ib:hover{background:rgba(255,255,255,.3)}
+.mb{font-size:10px;padding:3px 8px;border-radius:16px;cursor:pointer;border:1px solid rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.15);white-space:nowrap}
+.mb.ai{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.7)}
+.chatbox{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.chatbox::-webkit-scrollbar{width:3px}
+.chatbox::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.mw{display:flex;gap:6px;max-width:88%}
+.mw.user{align-self:flex-end;flex-direction:row-reverse}
+.mw.bot{align-self:flex-start}
+.av{width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;flex-shrink:0;margin-top:3px}
+.av.bot{background:var(--al);color:var(--accent)}
+.av.user{background:var(--ub);color:#fff}
+.mi{display:flex;flex-direction:column;gap:4px}
+.bubble{padding:8px 11px;border-radius:13px;font-size:12.5px;line-height:1.55;word-break:break-word}
+.mw.user .bubble{background:var(--ub);color:#fff;border-bottom-right-radius:3px}
+.mw.bot .bubble{background:var(--bb);color:var(--bt);border-bottom-left-radius:3px}
+.tip-card{background:var(--al);border-left:3px solid var(--accent);border-radius:8px;padding:7px 9px;font-size:11.5px;color:var(--accent)}
+.tlbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;opacity:.7}
+.rev-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:11px;color:var(--text2);font-style:italic}
+.mt{font-size:9px;color:var(--text2);padding:0 2px}
+.cbadge{font-size:9px;padding:1px 5px;border-radius:6px;background:var(--al);color:var(--accent);font-weight:600;text-transform:capitalize;margin-left:3px;vertical-align:middle}
+.tw{display:flex;gap:6px;align-self:flex-start}
+.typing{display:flex;gap:3px;align-items:center;padding:7px 11px;background:var(--bb);border-radius:13px;border-bottom-left-radius:3px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--text2);animation:bounce 1.2s infinite}
 .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
-@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
-.input-area{padding:12px 14px;border-top:1px solid var(--border);background:var(--surface2);display:flex;gap:8px;align-items:flex-end;flex-shrink:0}
-#userInput{flex:1;padding:10px 14px;border-radius:22px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:13.5px;outline:none;transition:border .15s;resize:none;font-family:inherit;line-height:1.4}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.input-area{padding:10px 12px;border-top:1px solid var(--border);background:var(--surface2);display:flex;gap:6px;align-items:flex-end;flex-shrink:0}
+#userInput{flex:1;padding:8px 12px;border-radius:19px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;outline:none;transition:border .15s;resize:none;font-family:inherit;line-height:1.4}
 #userInput:focus{border-color:var(--accent)}
 #userInput::placeholder{color:var(--text2)}
-.send-btn{width:40px;height:40px;border-radius:50%;background:var(--accent);border:none;color:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .1s;flex-shrink:0}
-.send-btn:hover{background:var(--accent-dark)}
-.send-btn:active{transform:scale(.93)}
-.send-btn:disabled{opacity:.5;cursor:not-allowed}
-.welcome{text-align:center;padding:32px 16px;color:var(--text2);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.welcome-icon{font-size:44px;margin-bottom:10px}
-.welcome h2{font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px}
-.welcome p{font-size:13px;margin-bottom:16px}
-.welcome-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.wchip{font-size:12px;padding:6px 12px;border-radius:18px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;transition:all .15s}
-.wchip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
-.stat-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
+.sb{width:36px;height:36px;border-radius:50%;background:var(--accent);border:none;color:#fff;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .1s;flex-shrink:0}
+.sb:hover{background:var(--ad)}
+.sb:active{transform:scale(.93)}
+.sb:disabled{opacity:.5;cursor:not-allowed}
+.welcome{text-align:center;padding:26px 13px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text2)}
+.wi{font-size:38px;margin-bottom:8px}
+.welcome h2{font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px}
+.welcome p{font-size:12px;margin-bottom:13px}
+.wchips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.wc{font-size:11px;padding:5px 10px;border-radius:15px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;transition:all .15s}
+.wc:hover{border-color:var(--accent);color:var(--accent);background:var(--al)}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);font-size:12px}
 .stat-row:last-child{border-bottom:none}
-.stat-label{color:var(--text2)}
-.stat-val{font-weight:700;color:var(--accent)}
-.chip-grid{display:flex;flex-wrap:wrap;gap:5px}
-.chip{font-size:11.5px;padding:4px 9px;border-radius:18px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text2);transition:all .15s}
-.chip:hover,.chip.active{background:var(--accent-light);color:var(--accent);border-color:var(--accent)}
-.tracker-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.tracker-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:all .15s}
-.tracker-item:hover{border-color:var(--accent)}
-.tracker-icon{font-size:20px;margin-bottom:4px}
-.tracker-val{font-size:18px;font-weight:700;color:var(--accent)}
-.tracker-label{font-size:10px;color:var(--text2);margin-top:2px}
-.tracker-goal{font-size:10px;color:var(--text2)}
-.log-btn{width:100%;padding:8px;border-radius:10px;border:1.5px dashed var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s;margin-top:4px}
-.log-btn:hover{border-color:var(--accent);color:var(--accent)}
-.streak-row{display:flex;gap:4px;margin-top:8px;justify-content:center}
-.streak-day{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;border:1px solid var(--border);color:var(--text2);background:var(--surface2)}
-.streak-day.done{background:var(--accent);color:#fff;border-color:var(--accent)}
-.streak-day.today{border-color:var(--accent);color:var(--accent)}
-.progress-bar-wrap{background:var(--surface2);border-radius:8px;height:6px;margin-top:6px;overflow:hidden}
-.progress-bar{height:100%;border-radius:8px;background:var(--accent);transition:width .4s}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
-.modal{background:var(--surface);border-radius:var(--r);padding:24px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
-.modal h3{font-size:16px;font-weight:700;margin-bottom:16px;color:var(--text)}
-.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
-.field input,.field select{padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;outline:none;transition:border .15s}
+.slbl{color:var(--text2)}
+.sval{font-weight:700;color:var(--accent)}
+.chip-grid{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:10.5px;padding:3px 7px;border-radius:14px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text2);transition:all .15s}
+.chip:hover,.chip.active{background:var(--al);color:var(--accent);border-color:var(--accent)}
+.google-btn{width:100%;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s}
+.google-btn:hover{border-color:var(--accent);color:var(--accent)}
+.google-btn img{width:16px;height:16px}
+.user-card{display:flex;align-items:center;gap:9px;padding:9px;background:var(--al);border-radius:10px;margin-bottom:8px}
+.user-pic{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-email{font-size:10.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sign-out{font-size:10.5px;color:var(--accent);cursor:pointer;text-decoration:underline;white-space:nowrap}
+.fit-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}
+.fit-tile{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px;text-align:center}
+.ficon{font-size:17px;margin-bottom:2px}
+.fval{font-size:16px;font-weight:700;color:var(--accent)}
+.flbl{font-size:9px;color:var(--text2);margin-top:1px}
+.pb-wrap{background:var(--surface2);border-radius:5px;height:4px;margin-top:4px;overflow:hidden}
+.pb{height:100%;border-radius:5px;background:var(--accent);transition:width .5s}
+.pb.g{background:var(--green)}.pb.y{background:var(--yellow)}.pb.r{background:var(--red)}.pb.b{background:var(--blue)}
+.fit-connect{text-align:center;padding:14px 10px}
+.fit-connect p{font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5}
+.live-badge{display:inline-flex;align-items:center;gap:3px;font-size:9px;color:var(--green);font-weight:700;margin-left:5px}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.action-btn{width:100%;padding:8px;border-radius:9px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;margin-top:5px}
+.action-btn.p{background:var(--accent);color:#fff}
+.action-btn.p:hover{background:var(--ad)}
+.action-btn.g{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.action-btn.g:hover{border-color:var(--accent);color:var(--accent)}
+.action-btn:disabled{opacity:.5;cursor:not-allowed}
+.streak-row{display:flex;gap:3px;margin-top:7px;justify-content:center}
+.sd{width:26px;height:26px;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:7.5px;font-weight:700;border:1px solid var(--border);color:var(--text2);background:var(--surface2)}
+.sd.done{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sd.today{border-color:var(--accent);color:var(--accent)}
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:55px;margin-top:7px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bar-fill{width:100%;border-radius:3px 3px 0 0;background:var(--accent);opacity:.7;min-height:2px;transition:height .4s}
+.bar-day{font-size:8px;color:var(--text2)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:var(--surface);border-radius:var(--r);padding:20px;width:100%;max-width:390px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h3{font-size:14px;font-weight:700;margin-bottom:13px;color:var(--text)}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:9.5px;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select{padding:6px 8px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-size:12px;outline:none;transition:border .15s}
 .field input:focus,.field select:focus{border-color:var(--accent)}
-.modal-result{background:var(--accent-light);border-radius:10px;padding:14px;margin-bottom:16px;display:none}
-.macro-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;border-bottom:1px solid rgba(124,58,237,.15)}
+.modal-result{background:var(--al);border-radius:8px;padding:11px;margin-bottom:13px;display:none}
+.macro-row{display:flex;justify-content:space-between;padding:3px 0;font-size:12px;border-bottom:1px solid rgba(124,58,237,.15)}
 .macro-row:last-child{border-bottom:none;font-weight:700}
-.macro-val{color:var(--accent);font-weight:600}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end}
-.btn{padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{background:var(--accent-dark)}
-.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
-.blog-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.mval{color:var(--accent);font-weight:600}
+.ma{display:flex;gap:6px;justify-content:flex-end}
+.btn{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.btn-p{background:var(--accent);color:#fff}
+.btn-p:hover{background:var(--ad)}
+.btn-g{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.btn-g:hover{border-color:var(--accent);color:var(--accent)}
+.bmi-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:9.5px;font-weight:700;margin-left:4px}
+.bmi-n{background:#d1fae5;color:#065f46}.bmi-o{background:#fef3c7;color:#92400e}
+.bmi-ob{background:#fee2e2;color:#991b1b}.bmi-u{background:#dbeafe;color:#1e40af}
+.blog-item{padding:8px 0;border-bottom:1px solid var(--border)}
 .blog-item:last-child{border-bottom:none}
-.blog-source{font-size:10px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
-.blog-title{font-size:12.5px;color:var(--text);line-height:1.4;text-decoration:none;display:block}
-.blog-title:hover{color:var(--accent)}
-.blog-loading{font-size:12px;color:var(--text2);text-align:center;padding:12px}
-.log-modal-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;max-height:200px;overflow-y:auto}
-.log-entry{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--surface2);border-radius:8px;font-size:12.5px}
-.log-entry-del{background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px;padding:0 4px}
-.log-entry-del:hover{color:var(--red)}
-.bmi-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-left:6px}
-.bmi-normal{background:#d1fae5;color:#065f46}
-.bmi-over{background:#fef3c7;color:#92400e}
-.bmi-obese{background:#fee2e2;color:#991b1b}
-.bmi-under{background:#dbeafe;color:#1e40af}
-@media(max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:auto}.panel{max-height:none}.right-panel{display:none}.chat-col{min-height:90vh}}
+.blog-src{font-size:9px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.blog-ttl{font-size:11.5px;color:var(--text);line-height:1.4;text-decoration:none;display:block}
+.blog-ttl:hover{color:var(--accent)}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--accent);color:#fff;padding:9px 16px;border-radius:9px;font-size:12.5px;font-weight:600;box-shadow:var(--sh);z-index:200;opacity:0;transform:translateY(10px);transition:all .3s}
+.toast.show{opacity:1;transform:translateY(0)}
+.email-status{font-size:11px;color:var(--text2);margin-top:6px;text-align:center;min-height:16px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.rp{display:none}.chat-col{min-height:90vh}}
 </style>
 </head>
 <body>
 <div class="app">
 
-<aside class="panel" id="leftPanel">
+<aside class="panel">
   <div class="card">
-    <div class="card-title">Session Stats</div>
-    <div class="stat-row"><span class="stat-label">Messages</span><span class="stat-val" id="statMsg">0</span></div>
-    <div class="stat-row"><span class="stat-label">Questions</span><span class="stat-val" id="statQ">0</span></div>
-    <div class="stat-row"><span class="stat-label">Top Topic</span><span class="stat-val" id="statTop">-</span></div>
-    <div class="streak-row" id="streakRow"></div>
+    <div class="ct">Account</div>
+    <div id="authSection">
+      <p style="font-size:11.5px;color:var(--text2);margin-bottom:9px;line-height:1.5">Sign in with Google to connect your Fit data and enable Gmail reminders.</p>
+      <button class="google-btn" onclick="location.href='/login'">
+        <img src="https://www.google.com/favicon.ico" alt="">Sign in with Google
+      </button>
+    </div>
   </div>
   <div class="card">
-    <div class="card-title">Today's Activity</div>
-    <div class="tracker-grid">
-      <div class="tracker-item" onclick="openLog('workout')">
-        <div class="tracker-icon">🏋️</div>
-        <div class="tracker-val" id="workoutVal">0</div>
-        <div class="tracker-label">Workouts</div>
-        <div class="tracker-goal">Goal: 1/day</div>
-      </div>
-      <div class="tracker-item" onclick="openLog('water')">
-        <div class="tracker-icon">💧</div>
-        <div class="tracker-val" id="waterVal">0</div>
-        <div class="tracker-label">Glasses Water</div>
-        <div class="tracker-goal">Goal: 8/day</div>
-      </div>
-      <div class="tracker-item" onclick="openLog('steps')">
-        <div class="tracker-icon">👟</div>
-        <div class="tracker-val" id="stepsVal">0</div>
-        <div class="tracker-label">Steps (00s)</div>
-        <div class="tracker-goal">Goal: 100</div>
-      </div>
-      <div class="tracker-item" onclick="openLog('sleep')">
-        <div class="tracker-icon">😴</div>
-        <div class="tracker-val" id="sleepVal">0</div>
-        <div class="tracker-label">Sleep (hrs)</div>
-        <div class="tracker-goal">Goal: 8hrs</div>
+    <div class="ct" id="fitTitle">Fitness Data</div>
+    <div id="fitSection">
+      <div class="fit-connect">
+        <p>Connect Google to see your real steps, calories, heart rate, and active minutes from Google Fit.</p>
       </div>
     </div>
-    <div style="margin-top:4px">
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px">
-        <span>Daily progress</span><span id="progressPct">0%</span>
-      </div>
-      <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
-    </div>
-    <button class="log-btn" onclick="openMacroModal()">🥗 BMI + Macro Calculator</button>
+    <button class="action-btn g" onclick="openMacroModal()">🥗 BMI + Macro Calculator</button>
+  </div>
+  <div class="card" id="weekCard" style="display:none">
+    <div class="ct">Weekly Steps</div>
+    <div class="chart-bars" id="weekChart"></div>
   </div>
   <div class="card">
-    <div class="card-title">Quick Topics</div>
-    <div class="chip-grid" id="filterChips">
+    <div class="ct">Quick Topics</div>
+    <div class="chip-grid">
       <span class="chip" data-q="How do I build core strength?">Core</span>
       <span class="chip" data-q="Best arm exercises for beginners">Arms</span>
       <span class="chip" data-q="Effective leg day workout plan">Legs</span>
@@ -197,58 +182,73 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
     </div>
   </div>
   <div class="card">
-    <div class="card-title">Topics Tracked</div>
-    <div id="topicList" style="font-size:12.5px;color:var(--text2)">Ask something to track topics.</div>
+    <div class="ct">Topics Tracked</div>
+    <div id="topicList" style="font-size:11.5px;color:var(--text2)">Ask something to track topics.</div>
+  </div>
+  <div class="card">
+    <div class="ct">Session Stats</div>
+    <div class="stat-row"><span class="slbl">Messages</span><span class="sval" id="statMsg">0</span></div>
+    <div class="stat-row"><span class="slbl">Questions</span><span class="sval" id="statQ">0</span></div>
+    <div class="stat-row"><span class="slbl">Top Topic</span><span class="sval" id="statTop">-</span></div>
   </div>
 </aside>
 
 <main class="chat-col">
   <div class="chat-header">
-    <div class="header-left">
-      <div class="bot-avatar">🏋️</div>
-      <div>
-        <h1>FitGuide AI</h1>
-        <p>Groq · Llama 3.1 · Session Memory</p>
-      </div>
+    <div class="hl">
+      <div class="bot-av">🏋️</div>
+      <div><h1>FitGuide AI</h1><p>Groq · Llama 3.1 · Google Fit · Gmail</p></div>
     </div>
-    <div class="header-actions">
-      <button class="mode-btn" id="modeToggle">Quick Mode</button>
-      <button class="icon-btn" id="clearBtn" title="Clear chat">🗑</button>
-      <button class="icon-btn" id="themeBtn" title="Dark mode">🌙</button>
+    <div class="ha">
+      <button class="mb" id="modeToggle">Quick Mode</button>
+      <button class="ib" id="clearBtn" title="Clear chat">🗑</button>
+      <button class="ib" id="themeBtn" title="Toggle dark mode">🌙</button>
     </div>
   </div>
   <div class="chatbox" id="chatbox">
     <div class="welcome" id="welcomeScreen">
-      <div class="welcome-icon">🏋️</div>
+      <div class="wi">🏋️</div>
       <h2>Welcome to FitGuide AI</h2>
-      <p>Your personal fitness coach. Ask anything about workouts, nutrition, recovery, and more.</p>
-      <div class="welcome-chips">
-        <span class="wchip" data-q="I'm a beginner, where do I start?">I'm a beginner</span>
-        <span class="wchip" data-q="How do I lose fat?">Lose fat</span>
-        <span class="wchip" data-q="Best home workouts without equipment">Home workouts</span>
-        <span class="wchip" data-q="What should I eat before a workout?">Pre-workout diet</span>
-        <span class="wchip" data-q="How to build bigger arms?">Build arms</span>
-        <span class="wchip" data-q="Recovery tips after a hard workout">Recovery tips</span>
+      <p>Your personal fitness coach. Sign in with Google to unlock real Fit data and Gmail reminders.</p>
+      <div class="wchips">
+        <span class="wc" data-q="How did I do today based on my fitness data?">Review my day</span>
+        <span class="wc" data-q="I'm a beginner, where do I start?">I'm a beginner</span>
+        <span class="wc" data-q="How do I lose fat?">Lose fat</span>
+        <span class="wc" data-q="Best home workouts without equipment">Home workouts</span>
+        <span class="wc" data-q="What should I eat before a workout?">Pre-workout diet</span>
+        <span class="wc" data-q="Recovery tips after a hard workout">Recovery tips</span>
       </div>
     </div>
   </div>
   <div class="input-area">
     <textarea id="userInput" rows="1" placeholder="Ask a fitness question..." maxlength="600"></textarea>
-    <button class="send-btn" id="sendBtn">➤</button>
+    <button class="sb" id="sendBtn">➤</button>
   </div>
 </main>
 
-<aside class="panel right-panel">
+<aside class="panel rp">
   <div class="card">
-    <div class="card-title">Fitness Blogs</div>
-    <div id="blogFeed"><div class="blog-loading">Loading articles...</div></div>
+    <div class="ct">Gmail Reminder</div>
+    <p style="font-size:11.5px;color:var(--text2);line-height:1.55;margin-bottom:9px">The AI writes a personalised daily fitness report using your real Google Fit data and sends it to your Gmail. Sign in first to enable this.</p>
+    <div class="field" style="margin-bottom:8px">
+      <label>Your fitness goal</label>
+      <input type="text" id="goalInput" placeholder="e.g. build muscle, lose fat" value="improve overall fitness">
+    </div>
+    <button class="action-btn p" id="sendEmailBtn" onclick="sendReminder()">📧 Send My Daily Report</button>
+    <div class="email-status" id="emailStatus"></div>
   </div>
   <div class="card">
-    <div class="card-title">Today's Tip</div>
-    <div id="dailyTip" style="font-size:13px;line-height:1.6;color:var(--text)"></div>
+    <div class="ct">Fitness Blogs</div>
+    <div id="blogFeed"><div style="font-size:11.5px;color:var(--text2);text-align:center;padding:9px">Loading articles...</div></div>
+  </div>
+  <div class="card">
+    <div class="ct">Today's Tip</div>
+    <div id="dailyTip" style="font-size:12px;line-height:1.6;color:var(--text)"></div>
   </div>
 </aside>
 </div>
+
+<div class="toast" id="toast"></div>
 
 <div class="modal-overlay" id="macroModal" style="display:none">
   <div class="modal">
@@ -256,14 +256,10 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
     <div class="modal-grid">
       <div class="field"><label>Age</label><input type="number" id="mAge" placeholder="25" min="10" max="99"></div>
       <div class="field"><label>Gender</label><select id="mGender"><option value="male">Male</option><option value="female">Female</option></select></div>
-      <div class="field"><label>Height (cm)</label><input type="number" id="mHeight" placeholder="175" min="100" max="250"></div>
-      <div class="field"><label>Weight (kg)</label><input type="number" id="mWeight" placeholder="70" min="30" max="300"></div>
+      <div class="field"><label>Height (cm)</label><input type="number" id="mHeight" placeholder="175"></div>
+      <div class="field"><label>Weight (kg)</label><input type="number" id="mWeight" placeholder="70"></div>
       <div class="field" style="grid-column:span 2"><label>Goal</label>
-        <select id="mGoal">
-          <option value="lose">Lose fat</option>
-          <option value="maintain">Maintain weight</option>
-          <option value="gain">Build muscle</option>
-        </select>
+        <select id="mGoal"><option value="lose">Lose fat</option><option value="maintain">Maintain weight</option><option value="gain">Build muscle</option></select>
       </div>
       <div class="field" style="grid-column:span 2"><label>Activity Level</label>
         <select id="mActivity">
@@ -271,28 +267,14 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
           <option value="1.375">Light (1-3 days/week)</option>
           <option value="1.55" selected>Moderate (3-5 days/week)</option>
           <option value="1.725">Active (6-7 days/week)</option>
-          <option value="1.9">Very active (athlete / physical job)</option>
+          <option value="1.9">Very active (athlete/physical job)</option>
         </select>
       </div>
     </div>
     <div class="modal-result" id="macroResult"></div>
-    <div class="modal-actions">
-      <button class="btn btn-ghost" onclick="closeMacroModal()">Close</button>
-      <button class="btn btn-primary" onclick="calcMacros()">Calculate</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="logModal" style="display:none">
-  <div class="modal">
-    <h3 id="logModalTitle">Log Activity</h3>
-    <div class="log-modal-list" id="logModalList"></div>
-    <div style="display:flex;gap:8px;margin-bottom:14px">
-      <input type="text" id="logInput" placeholder="e.g. 30 min run" style="flex:1;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;outline:none">
-      <button class="btn btn-primary" onclick="addLogEntry()" style="padding:8px 14px">Add</button>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-ghost" onclick="closeLogModal()">Done</button>
+    <div class="ma">
+      <button class="btn btn-g" onclick="closeMacroModal()">Close</button>
+      <button class="btn btn-p" onclick="calcMacros()">Calculate</button>
     </div>
   </div>
 </div>
@@ -301,99 +283,159 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
 const chatbox=document.getElementById("chatbox");
 const userInput=document.getElementById("userInput");
 const sendBtn=document.getElementById("sendBtn");
-const themeBtn=document.getElementById("themeBtn");
-const clearBtn=document.getElementById("clearBtn");
-const modeToggle=document.getElementById("modeToggle");
-
-let useAI=false;
-let msgCount=0, qCount=0;
+let useAI=false, msgCount=0, qCount=0;
 const topicCounts={};
 let chatHistory=[];
-let currentLogType=null;
 
-const DAILY_TIPS=[
+const TIPS=[
   "Drink a glass of water before every meal. It helps digestion and reduces overeating without any extra effort.",
   "Compound lifts like squats, deadlifts, and bench press give you the most muscle activation per minute of gym time.",
-  "Sleep is when your muscles actually grow. 7-9 hours isn't optional if you're serious about results.",
+  "Sleep is when your muscles actually grow. 7-9 hours is not optional if you are serious about results.",
   "Progressive overload: add 2.5kg or 1 extra rep each week. That one habit beats any fancy program.",
   "Protein target: roughly 1.6-2.2g per kg of bodyweight is the evidence-backed range for muscle building.",
-  "Rest days aren't lazy days. Muscles repair during rest, not during the workout itself.",
-  "HIIT for 20 minutes burns more fat post-workout than 45 minutes of steady cardio. Quality over quantity.",
-  "If you can only do one thing, walk 8,000-10,000 steps daily. The research on this is consistent and clear.",
-  "Meal prep Sunday saves 5-6 decisions per day. Decision fatigue is real, and it hits your diet first.",
-  "Warm up with movement, not static stretching. Dynamic warmups reduce injury risk and improve performance.",
-  "Track your workouts. People who log their sessions improve 30% faster than those who go by feel.",
-  "Creatine monohydrate is the most researched, safest, and cheapest performance supplement. 3-5g daily.",
-  "A 10-minute walk after meals lowers blood sugar spikes significantly, more than most people realize.",
-  "Consistency beats intensity every time. Showing up 4 days a week for a year beats 7 days for a month.",
+  "Rest days are not lazy days. Muscles repair during rest, not during the workout itself.",
+  "HIIT for 20 minutes burns more fat post-workout than 45 minutes of steady cardio.",
+  "If you can only do one thing, walk 8,000-10,000 steps daily.",
+  "Meal prep Sunday saves 5-6 decisions per day. Decision fatigue hits your diet first.",
+  "Warm up with movement, not static stretching. Dynamic warmups reduce injury risk.",
+  "Track your workouts. People who log sessions improve 30% faster than those who go by feel.",
+  "Creatine monohydrate: most researched, safest, cheapest performance supplement. 3-5g daily.",
+  "A 10-minute walk after meals lowers blood sugar spikes significantly.",
+  "Consistency beats intensity every time.",
 ];
 
-const STORAGE_KEY="fitguide_tracker";
-let tracker=JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-const todayKey=new Date().toISOString().slice(0,10);
-if(!tracker[todayKey]) tracker[todayKey]={workout:[],water:[],steps:[],sleep:[]};
-
-function saveTracker(){localStorage.setItem(STORAGE_KEY,JSON.stringify(tracker))}
-
-function getCount(type){return tracker[todayKey][type].length}
-
-function updateTrackerUI(){
-  document.getElementById("workoutVal").textContent=getCount("workout");
-  document.getElementById("waterVal").textContent=getCount("water");
-  document.getElementById("stepsVal").textContent=getCount("steps");
-  document.getElementById("sleepVal").textContent=getCount("sleep");
-  const score=Math.min(100,Math.round((Math.min(getCount("workout"),1)/1+Math.min(getCount("water"),8)/8+Math.min(getCount("steps"),100)/100+Math.min(getCount("sleep"),8)/8)/4*100));
-  document.getElementById("progressBar").style.width=score+"%";
-  document.getElementById("progressPct").textContent=score+"%";
-  renderStreak();
+function showToast(msg, dur=3000){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),dur);
 }
 
-function renderStreak(){
-  const row=document.getElementById("streakRow");
-  const days=["M","T","W","T","F","S","S"];
-  const today=new Date().getDay();
-  row.innerHTML=days.map((d,i)=>{
-    const offset=i-(today===0?6:today-1);
-    const dt=new Date();dt.setDate(dt.getDate()+offset);
-    const key=dt.toISOString().slice(0,10);
-    const done=tracker[key]&&(tracker[key].workout.length>0||tracker[key].water.length>=6);
-    const isToday=offset===0;
-    return `<div class="streak-day${done?" done":isToday?" today":""}" title="${key}">${d}</div>`;
-  }).join("");
+function fmtTime(){const d=new Date();return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0")}
+function stars(r){return "⭐".repeat(Math.min(5,Math.round(Number(r)||0)))}
+
+async function loadUser(){
+  const res=await fetch("/me");
+  const d=await res.json();
+  if(!d.logged_in)return;
+  const u=d.user;
+  document.getElementById("authSection").innerHTML=`
+    <div class="user-card">
+      <img class="user-pic" src="${u.picture||''}" onerror="this.style.display='none'" alt="">
+      <div class="user-info">
+        <div class="user-name">${u.name}</div>
+        <div class="user-email">${u.email}</div>
+      </div>
+      <span class="sign-out" onclick="location.href='/logout'">Sign out</span>
+    </div>`;
+  loadFitData();
 }
 
-function openLog(type){
-  currentLogType=type;
-  const labels={workout:"Workouts",water:"Water Glasses",steps:"Steps (hundreds)",sleep:"Sleep Hours"};
-  document.getElementById("logModalTitle").textContent="Log "+labels[type];
-  document.getElementById("logInput").placeholder=type==="workout"?"e.g. 30 min run":type==="water"?"e.g. 500ml bottle":type==="steps"?"e.g. 80 (= 8,000 steps)":"e.g. 7.5 hrs";
-  renderLogList();
-  document.getElementById("logModal").style.display="flex";
-  setTimeout(()=>document.getElementById("logInput").focus(),50);
+async function loadFitData(){
+  const res=await fetch("/fitdata");
+  if(!res.ok){
+    if(res.status===401){
+      document.getElementById("fitTitle").innerHTML='Fitness Data';
+      document.getElementById("fitSection").innerHTML='<div class="fit-connect"><p>Sign in with Google to see your real Fit data.</p></div>';
+    }
+    return;
+  }
+  const d=await res.json();
+  if(d.error){return;}
+  document.getElementById("fitTitle").innerHTML='Google Fit Data <span class="live-badge"><span class="live-dot"></span>LIVE</span>';
+  document.getElementById("fitSection").innerHTML=`
+    <div class="fit-grid">
+      <div class="fit-tile"><div class="ficon">👟</div><div class="fval">${(d.steps||0).toLocaleString()}</div><div class="flbl">Steps</div><div class="pb-wrap"><div class="pb" style="width:${Math.min(100,Math.round((d.steps||0)/10000*100))}%"></div></div></div>
+      <div class="fit-tile"><div class="ficon">🔥</div><div class="fval">${d.calories_burned||0}</div><div class="flbl">Calories</div><div class="pb-wrap"><div class="pb y" style="width:${Math.min(100,Math.round((d.calories_burned||0)/700*100))}%"></div></div></div>
+      <div class="fit-tile"><div class="ficon">❤️</div><div class="fval">${d.heart_rate_avg||0}</div><div class="flbl">Heart Rate</div><div class="pb-wrap"><div class="pb r" style="width:${Math.min(100,Math.round(((d.heart_rate_avg||0)-50)/90*100))}%"></div></div></div>
+      <div class="fit-tile"><div class="ficon">⚡</div><div class="fval">${d.active_minutes||0}m</div><div class="flbl">Active Min</div><div class="pb-wrap"><div class="pb g" style="width:${Math.min(100,Math.round((d.active_minutes||0)/60*100))}%"></div></div></div>
+    </div>`;
 }
 
-function renderLogList(){
-  const entries=tracker[todayKey][currentLogType];
-  const list=document.getElementById("logModalList");
-  if(!entries.length){list.innerHTML='<div style="font-size:12px;color:var(--text2);text-align:center;padding:8px">Nothing logged yet today.</div>';return;}
-  list.innerHTML=entries.map((e,i)=>`<div class="log-entry"><span>${e}</span><button class="log-entry-del" onclick="deleteLog(${i})">x</button></div>`).join("");
+async function sendReminder(){
+  const btn=document.getElementById("sendEmailBtn");
+  const status=document.getElementById("emailStatus");
+  const goal=document.getElementById("goalInput").value.trim()||"improve overall fitness";
+  btn.disabled=true;btn.textContent="Sending...";status.textContent="";
+  try{
+    const res=await fetch("/send-reminder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({goal})});
+    const d=await res.json();
+    status.textContent=d.message;
+    if(d.success)showToast("Email sent!");
+  }catch{status.textContent="Failed. Are you signed in?";}
+  btn.disabled=false;btn.textContent="📧 Send My Daily Report";
 }
 
-function addLogEntry(){
-  const val=document.getElementById("logInput").value.trim();
-  if(!val)return;
-  tracker[todayKey][currentLogType].push(val);
-  saveTracker();updateTrackerUI();renderLogList();
-  document.getElementById("logInput").value="";
+function updateStats(category){
+  msgCount++;qCount++;
+  document.getElementById("statMsg").textContent=msgCount;
+  document.getElementById("statQ").textContent=qCount;
+  if(category)topicCounts[category]=(topicCounts[category]||0)+1;
+  const top=Object.entries(topicCounts).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById("statTop").textContent=top?top[0].charAt(0).toUpperCase()+top[0].slice(1):"-";
+  if(!Object.keys(topicCounts).length)return;
+  document.getElementById("topicList").innerHTML=Object.entries(topicCounts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);font-size:11.5px"><span>${k.charAt(0).toUpperCase()+k.slice(1)}</span><span style="color:var(--accent);font-weight:700">${v}</span></div>`).join("");
 }
 
-function deleteLog(i){tracker[todayKey][currentLogType].splice(i,1);saveTracker();updateTrackerUI();renderLogList();}
-function closeLogModal(){document.getElementById("logModal").style.display="none";currentLogType=null;}
+function addUserMsg(text){
+  document.getElementById("welcomeScreen")?.remove();
+  const w=document.createElement("div");w.className="mw user";
+  w.innerHTML=`<div class="av user">U</div><div class="mi"><div class="bubble">${text.replace(/</g,"&lt;")}</div><div class="mt">${fmtTime()}</div></div>`;
+  chatbox.appendChild(w);chatbox.scrollTop=chatbox.scrollHeight;
+}
 
-document.getElementById("logInput").addEventListener("keydown",e=>{if(e.key==="Enter")addLogEntry()});
+function addBotMsg(data){
+  const w=document.createElement("div");w.className="mw bot";
+  const badge=data.category?`<span class="cbadge">${data.category}</span>`:"";
+  const rr=data.review?data.review.match(/Rating: ([\d.]+)\/5/)?.[1]:"";
+  const rt=data.review?data.review.replace(/\(Rating:.*?\)/,"").trim():"";
+  let inner=`<div class="bubble">${data.response.replace(/\n/g,"<br>")}${badge}</div>`;
+  if(data.rule_tip&&data.rule_tip!==data.response)inner+=`<div class="tip-card"><div class="tlbl">Quick Tip</div>${data.rule_tip}</div>`;
+  if(rt)inner+=`<div class="rev-card"><div style="margin-bottom:2px">${stars(rr)} ${rr}/5</div>"${rt}"</div>`;
+  inner+=`<div class="mt">${fmtTime()}</div>`;
+  w.innerHTML=`<div class="av bot">🤖</div><div class="mi">${inner}</div>`;
+  chatbox.appendChild(w);chatbox.scrollTop=chatbox.scrollHeight;
+  updateStats(data.category);
+}
+
+function addTyping(){
+  const el=document.createElement("div");el.id="typing";el.className="tw";
+  el.innerHTML=`<div class="av bot">🤖</div><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  chatbox.appendChild(el);chatbox.scrollTop=chatbox.scrollHeight;
+}
+function removeTyping(){document.getElementById("typing")?.remove();}
+function autoResize(){userInput.style.height="auto";userInput.style.height=Math.min(userInput.scrollHeight,110)+"px";}
+
+async function sendMessage(){
+  const msg=userInput.value.trim();
+  if(!msg||sendBtn.disabled)return;
+  addUserMsg(msg);userInput.value="";userInput.style.height="auto";
+  sendBtn.disabled=true;addTyping();
+  try{
+    const res=await fetch(useAI?"/ask":"/quick",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg,history:chatHistory})});
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    removeTyping();addBotMsg(data);
+    chatHistory.push({role:"user",content:msg},{role:"assistant",content:data.response});
+    if(chatHistory.length>20)chatHistory=chatHistory.slice(-20);
+  }catch{
+    removeTyping();
+    const w=document.createElement("div");w.className="mw bot";
+    w.innerHTML=`<div class="av bot">🤖</div><div class="mi"><div class="bubble" style="color:var(--red)">Something went wrong. Check your GROQ_API_KEY.</div></div>`;
+    chatbox.appendChild(w);chatbox.scrollTop=chatbox.scrollHeight;
+  }
+  sendBtn.disabled=false;userInput.focus();
+}
+
+async function loadBlogs(){
+  try{
+    const blogs=await(await fetch("/blogs")).json();
+    document.getElementById("blogFeed").innerHTML=blogs.map(b=>`<div class="blog-item"><div class="blog-src">${b.source}</div><a class="blog-ttl" href="${b.link}" target="_blank" rel="noopener">${b.title}</a></div>`).join("");
+  }catch{document.getElementById("blogFeed").innerHTML='<div style="font-size:11px;color:var(--text2);text-align:center">Could not load articles.</div>';}
+}
 
 function openMacroModal(){document.getElementById("macroModal").style.display="flex";}
 function closeMacroModal(){document.getElementById("macroModal").style.display="none";}
+document.getElementById("macroModal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeMacroModal();});
 
 function calcMacros(){
   const age=+document.getElementById("mAge").value;
@@ -411,140 +453,33 @@ function calcMacros(){
   const carbs=Math.round((calories-(protein*4)-(fat*9))/4);
   const bmi=+(weight/((height/100)**2)).toFixed(1);
   const bmiCat=bmi<18.5?"Underweight":bmi<25?"Normal":bmi<30?"Overweight":"Obese";
-  const bmiClass=bmi<18.5?"bmi-under":bmi<25?"bmi-normal":bmi<30?"bmi-over":"bmi-obese";
+  const bmiCls=bmi<18.5?"bmi-u":bmi<25?"bmi-n":bmi<30?"bmi-o":"bmi-ob";
   const res=document.getElementById("macroResult");
   res.style.display="block";
-  res.innerHTML=`
-    <div class="macro-row"><span>BMI</span><span class="macro-val">${bmi} <span class="bmi-badge ${bmiClass}">${bmiCat}</span></span></div>
-    <div class="macro-row"><span>Daily Calories</span><span class="macro-val">${calories} kcal</span></div>
-    <div class="macro-row"><span>Protein</span><span class="macro-val">${protein}g</span></div>
-    <div class="macro-row"><span>Carbohydrates</span><span class="macro-val">${carbs}g</span></div>
-    <div class="macro-row"><span>Fats</span><span class="macro-val">${fat}g</span></div>
-  `;
-}
-
-function fmtTime(){const d=new Date();return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0")}
-function stars(r){return "⭐".repeat(Math.min(5,Math.round(Number(r)||0)))}
-
-function updateStats(category){
-  msgCount++;qCount++;
-  document.getElementById("statMsg").textContent=msgCount;
-  document.getElementById("statQ").textContent=qCount;
-  if(category)topicCounts[category]=(topicCounts[category]||0)+1;
-  const top=Object.entries(topicCounts).sort((a,b)=>b[1]-a[1])[0];
-  document.getElementById("statTop").textContent=top?top[0].charAt(0).toUpperCase()+top[0].slice(1):"-";
-  const tl=document.getElementById("topicList");
-  if(!Object.keys(topicCounts).length)return;
-  tl.innerHTML=Object.entries(topicCounts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:12.5px"><span>${k.charAt(0).toUpperCase()+k.slice(1)}</span><span style="color:var(--accent);font-weight:700">${v}</span></div>`).join("");
-}
-
-function addUserMsg(text){
-  document.getElementById("welcomeScreen")?.remove();
-  const wrap=document.createElement("div");
-  wrap.className="msg-wrap user";
-  wrap.innerHTML=`<div class="av user">U</div><div class="msg-inner"><div class="bubble">${text.replace(/</g,"&lt;")}</div><div class="msg-time">${fmtTime()}</div></div>`;
-  chatbox.appendChild(wrap);chatbox.scrollTop=chatbox.scrollHeight;
-}
-
-function addBotMsg(data){
-  const wrap=document.createElement("div");
-  wrap.className="msg-wrap bot";
-  const badge=data.category?`<span class="cat-badge">${data.category}</span>`:"";
-  const rRating=data.review?data.review.match(/Rating: ([\d.]+)\/5/)?.[1]:"";
-  const rText=data.review?data.review.replace(/\(Rating:.*?\)/,"").trim():"";
-  let inner=`<div class="bubble">${data.response.replace(/\n/g,"<br>")}${badge}</div>`;
-  if(data.rule_tip&&data.rule_tip!==data.response){
-    inner+=`<div class="tip-card"><div class="tip-label">Quick Tip</div>${data.rule_tip}</div>`;
-  }
-  if(rText){
-    inner+=`<div class="review-card"><div style="margin-bottom:3px">${stars(rRating)} ${rRating}/5</div>"${rText}"</div>`;
-  }
-  inner+=`<div class="msg-time">${fmtTime()}</div>`;
-  wrap.innerHTML=`<div class="av bot">🤖</div><div class="msg-inner">${inner}</div>`;
-  chatbox.appendChild(wrap);chatbox.scrollTop=chatbox.scrollHeight;
-  updateStats(data.category);
-}
-
-function addTyping(){
-  const el=document.createElement("div");
-  el.id="typing";el.className="typing-wrap";
-  el.innerHTML=`<div class="av bot">🤖</div><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
-  chatbox.appendChild(el);chatbox.scrollTop=chatbox.scrollHeight;
-}
-function removeTyping(){document.getElementById("typing")?.remove();}
-
-function autoResize(){userInput.style.height="auto";userInput.style.height=Math.min(userInput.scrollHeight,110)+"px";}
-
-async function sendMessage(){
-  const msg=userInput.value.trim();
-  if(!msg||sendBtn.disabled)return;
-  addUserMsg(msg);
-  userInput.value="";userInput.style.height="auto";
-  sendBtn.disabled=true;addTyping();
-  const endpoint=useAI?"/ask":"/quick";
-  try{
-    const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg,history:chatHistory})});
-    if(!res.ok)throw new Error(res.status);
-    const data=await res.json();
-    removeTyping();addBotMsg(data);
-    chatHistory.push({role:"user",content:msg});
-    chatHistory.push({role:"assistant",content:data.response});
-    if(chatHistory.length>20)chatHistory=chatHistory.slice(-20);
-  }catch(e){
-    removeTyping();
-    const wrap=document.createElement("div");
-    wrap.className="msg-wrap bot";
-    wrap.innerHTML=`<div class="av bot">🤖</div><div class="msg-inner"><div class="bubble" style="color:var(--red)">Something went wrong. Check your GROQ_API_KEY and try again.</div></div>`;
-    chatbox.appendChild(wrap);chatbox.scrollTop=chatbox.scrollHeight;
-  }
-  sendBtn.disabled=false;userInput.focus();
-}
-
-async function loadBlogs(){
-  try{
-    const res=await fetch("/blogs");
-    const blogs=await res.json();
-    document.getElementById("blogFeed").innerHTML=blogs.map(b=>`
-      <div class="blog-item">
-        <div class="blog-source">${b.source}</div>
-        <a class="blog-title" href="${b.link}" target="_blank" rel="noopener">${b.title}</a>
-      </div>`).join("");
-  }catch{
-    document.getElementById("blogFeed").innerHTML='<div class="blog-loading">Could not load articles.</div>';
-  }
-}
-
-function loadDailyTip(){
-  const idx=new Date().getDate()%DAILY_TIPS.length;
-  document.getElementById("dailyTip").textContent=DAILY_TIPS[idx];
+  res.innerHTML=`<div class="macro-row"><span>BMI</span><span class="mval">${bmi}<span class="bmi-badge ${bmiCls}">${bmiCat}</span></span></div><div class="macro-row"><span>Daily Calories</span><span class="mval">${calories} kcal</span></div><div class="macro-row"><span>Protein</span><span class="mval">${protein}g</span></div><div class="macro-row"><span>Carbohydrates</span><span class="mval">${carbs}g</span></div><div class="macro-row"><span>Fats</span><span class="mval">${fat}g</span></div>`;
 }
 
 function resetWelcome(){
-  chatbox.innerHTML=`<div class="welcome" id="welcomeScreen"><div class="welcome-icon">🏋️</div><h2>Welcome to FitGuide AI</h2><p>Your personal fitness coach. Ask anything about workouts, nutrition, recovery, and more.</p><div class="welcome-chips"><span class="wchip" data-q="I'm a beginner, where do I start?">I'm a beginner</span><span class="wchip" data-q="How do I lose fat?">Lose fat</span><span class="wchip" data-q="Best home workouts without equipment">Home workouts</span><span class="wchip" data-q="What should I eat before a workout?">Pre-workout diet</span><span class="wchip" data-q="How to build bigger arms?">Build arms</span><span class="wchip" data-q="Recovery tips after a hard workout">Recovery tips</span></div></div>`;
-  attachWelcomeChips();
-  chatHistory=[];msgCount=0;qCount=0;
-  document.getElementById("statMsg").textContent="0";
-  document.getElementById("statQ").textContent="0";
+  chatbox.innerHTML=`<div class="welcome" id="welcomeScreen"><div class="wi">🏋️</div><h2>Welcome to FitGuide AI</h2><p>Your personal fitness coach. Sign in with Google to unlock real Fit data and Gmail reminders.</p><div class="wchips"><span class="wc" data-q="How did I do today based on my fitness data?">Review my day</span><span class="wc" data-q="I'm a beginner, where do I start?">I'm a beginner</span><span class="wc" data-q="How do I lose fat?">Lose fat</span><span class="wc" data-q="Best home workouts without equipment">Home workouts</span><span class="wc" data-q="What should I eat before a workout?">Pre-workout diet</span><span class="wc" data-q="Recovery tips after a hard workout">Recovery tips</span></div></div>`;
+  attachWelcome();chatHistory=[];msgCount=0;qCount=0;
+  ["statMsg","statQ"].forEach(id=>document.getElementById(id).textContent="0");
   document.getElementById("statTop").textContent="-";
   Object.keys(topicCounts).forEach(k=>delete topicCounts[k]);
   document.getElementById("topicList").innerHTML="Ask something to track topics.";
 }
 
-function attachWelcomeChips(){
-  document.querySelectorAll(".wchip").forEach(c=>c.addEventListener("click",()=>{userInput.value=c.dataset.q;sendMessage();}));
+function attachWelcome(){
+  document.querySelectorAll(".wc").forEach(c=>c.addEventListener("click",()=>{userInput.value=c.dataset.q;sendMessage();}));
 }
 
-modeToggle.addEventListener("click",()=>{
-  useAI=!useAI;
-  modeToggle.textContent=useAI?"AI Mode":"Quick Mode";
-  modeToggle.className=`mode-btn${useAI?" ai":""}`;
+document.getElementById("modeToggle").addEventListener("click",function(){
+  useAI=!useAI;this.textContent=useAI?"AI Mode":"Quick Mode";this.className=`mb${useAI?" ai":""}`;
 });
-themeBtn.addEventListener("click",()=>{
+document.getElementById("themeBtn").addEventListener("click",function(){
   const t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
-  document.documentElement.setAttribute("data-theme",t);
-  themeBtn.textContent=t==="dark"?"☀️":"🌙";
+  document.documentElement.setAttribute("data-theme",t);this.textContent=t==="dark"?"☀️":"🌙";
 });
-clearBtn.addEventListener("click",resetWelcome);
+document.getElementById("clearBtn").addEventListener("click",resetWelcome);
 sendBtn.addEventListener("click",sendMessage);
 userInput.addEventListener("input",autoResize);
 userInput.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
@@ -552,12 +487,12 @@ document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
   document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
   c.classList.add("active");userInput.value=c.dataset.q;sendMessage();
 }));
-document.querySelectorAll(".modal-overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o){o.style.display="none";}}));
 
-attachWelcomeChips();
-updateTrackerUI();
+document.getElementById("dailyTip").textContent=TIPS[new Date().getDate()%TIPS.length];
+attachWelcome();
+loadUser();
 loadBlogs();
-loadDailyTip();
+setInterval(loadFitData,120000);
 </script>
 </body>
 </html>
