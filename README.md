@@ -1,6 +1,6 @@
 # FitGuide AI
 
-A fitness chatbot web app built with Flask, a rule-based keyword agent, and Groq's free LLM API (Llama 3.1). Ask it about workouts, nutrition, recovery, or just type "hi" and it'll figure out what you need.
+A fitness chatbot web app built with Flask, a rule-based keyword agent, Groq's free LLM API (Llama 3.1), Google Fit integration, and Gmail reminders written by the AI itself. Ask it about workouts, nutrition, recovery, or just say "hi" and it figures out what you need.
 
 ---
 
@@ -8,30 +8,33 @@ A fitness chatbot web app built with Flask, a rule-based keyword agent, and Groq
 
 There are two response modes running under the hood. When you ask something like "best leg exercises," the keyword agent catches it instantly and fires back a rule-based answer, no API call needed. When you type something vaguer, say "I've been feeling sluggish lately," the keyword router misses it and hands it off to Llama 3.1 via Groq, which handles the nuance. That split keeps things fast for common questions and smart for everything else.
 
-The frontend has a sidebar that tracks your session stats, quick-topic chips so you don't have to think too hard about what to ask, a dark mode toggle, and structured response cards that show the AI answer, a quick tip, and a real user review pulled from the CSV, each rendered separately.
+Once you sign in with Google, the AI also reads your real fitness data from Google Fit and works it into its answers. Ask "how did I do today?" and it'll reference your actual step count, calories burned, and active minutes rather than giving generic advice. The same data powers the daily email report, which the AI writes from scratch based on your numbers and sends straight to your Gmail.
+
+The frontend has a three-column layout: a left sidebar with your live Fit stats, session tracking, and quick-topic chips; the main chat in the middle; and a right sidebar with the Gmail reminder trigger, live fitness blog articles, and a daily coaching tip.
 
 ---
 
 ## Project structure
 
 ```
-fitness-advanced/
-├── main.py               # Flask app, Groq API calls, routing logic
-├── simple_agent.py       # Keyword-based rule router + food suggester
+├── main.py               # Flask app, routing, Groq calls, OAuth session handling
+├── simple_agent.py       # Keyword-based rule router + food calorie suggester
+├── google_auth.py        # Google OAuth2 flow, Fit API, Gmail API
+├── emailer.py            # AI-written email body + HTML email builder
 ├── vector.py             # ChromaDB vector store setup (optional RAG)
-├── fitness_reviews.csv   # 50 user fitness reviews with ratings
+├── fitness_reviews.csv   # User fitness reviews with ratings
 ├── requirements.txt
 └── templates/
-    └── index.html        # Full frontend, dark mode, sidebar stats
+    └── index.html        # Full frontend, dark mode, Google sign-in, live Fit tiles
 ```
 
 ---
 
 ## Setup
 
-**Prerequisites:** Python 3.10+, a free Groq account at [console.groq.com](https://console.groq.com)
+**Prerequisites:** Python 3.10+, a free Groq account at [console.groq.com](https://console.groq.com), a Google Cloud project with Fitness API, Gmail API, and People API enabled.
 
-**1. Clone or extract the project folder, then create a virtual environment:**
+**1. Clone the repo and create a virtual environment:**
 
 ```bash
 python -m venv venv
@@ -53,7 +56,17 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**3. Set your Groq API key:**
+**3. Set up Google OAuth:**
+
+- Go to [console.cloud.google.com](https://console.cloud.google.com)
+- Create a project, enable Fitness API, Gmail API, and People API
+- OAuth consent screen: External, add yourself as a test user
+- Credentials: create an OAuth 2.0 Client ID (Web application)
+- Authorized redirect URI: `http://localhost:5000/oauth2callback`
+- Download the JSON, rename it `client_secrets.json`, place it in the project root
+- Never commit this file. It is already in `.gitignore`.
+
+**4. Set your Groq API key:**
 
 Windows PowerShell:
 ```powershell
@@ -65,14 +78,7 @@ Mac/Linux:
 export GROQ_API_KEY="gsk_your-key-here"
 ```
 
-Or drop a `.env` file in the project root:
-```
-GROQ_API_KEY=gsk_your-key-here
-```
-
-Then install `python-dotenv` and add `from dotenv import load_dotenv` + `load_dotenv()` at the top of `main.py`.
-
-**4. Run:**
+**5. Run:**
 
 ```bash
 python main.py
@@ -82,9 +88,19 @@ Open `http://127.0.0.1:5000` in your browser.
 
 ---
 
-## Why Groq
+## Features
 
-Groq runs Llama 3.1 for free, no credit card, 14,400 requests per day on the free tier. Response times are genuinely fast, often under a second. The original version of this project used Ollama with a locally running model, which works fine if you have the hardware, but requires pulling multi-gigabyte model files and keeping a background process alive. Groq sidesteps all of that.
+**AI chat with session memory** — the bot remembers what you said earlier in the conversation and references it. Ask a follow-up question without repeating context and it keeps up.
+
+**Google Fit integration** — sign in once with Google and your real steps, calories burned, heart rate, and active minutes load into the sidebar automatically and refresh every two minutes.
+
+**Gmail reminders** — click "Send My Daily Report" and the AI writes a personalised coaching email based on your actual Fit data and sends it to your Gmail. No password needed, everything goes through Google's own OAuth.
+
+**BMI and macro calculator** — input your age, height, weight, goal, and activity level. Get your BMI category, daily calorie target, and a protein, carb, and fat split calculated from the Mifflin-St Jeor formula.
+
+**Live fitness blog feed** — pulls recent articles from fitness RSS feeds on page load. Falls back to curated static links if the feeds are unavailable.
+
+**Dark mode** — toggle in the chat header, persists for the session.
 
 ---
 
@@ -92,16 +108,14 @@ Groq runs Llama 3.1 for free, no credit card, 14,400 requests per day on the fre
 
 | Mode | How it works |
 |------|-------------|
-| Quick Mode | Keyword router handles known topics instantly. Falls back to Groq if no match. |
+| Quick Mode | Keyword router handles known topics instantly. Falls back to Groq if no keyword matches. |
 | AI Mode | Every message goes through Groq for a fuller, more conversational answer. |
-
-Toggle between them using the button in the chat header.
 
 ---
 
-## Customising the reviews
+## Why Groq
 
-`fitness_reviews.csv` has three columns: `review_id`, `review`, `rating`. Add your own rows and the agent will start pulling from them immediately. The vector store in `vector.py` uses ChromaDB to embed these reviews for semantic retrieval, though the Groq-only setup works without it.
+Groq runs Llama 3.1 for free, no credit card, 14,400 requests per day on the free tier. Response times are genuinely fast, often under a second. The original version used Ollama with a locally running model, which works fine if you have the hardware, but requires pulling multi-gigabyte model files and keeping a background process running. Groq sidesteps all of that.
 
 ---
 
@@ -109,7 +123,9 @@ Toggle between them using the button in the chat header.
 
 The keyword agent is simple pattern matching, so phrasing matters more than it should. "How do I fix my squat form" catches the leg category fine, but "my knees cave inward" won't match anything and goes straight to Groq. That's acceptable behavior, not really a bug, though a smarter intent classifier would be a reasonable next step.
 
-The free Groq tier has rate limits. For a personal project or demo this is nowhere near a problem, but if you're running this for a group of people simultaneously, you might hit them.
+Google Fit data depends on what the user actually has synced. If they don't use Google Fit or a connected device, the tiles show zeros. The AI still works fine without it, it just won't have real numbers to reference.
+
+The free Groq tier has rate limits. For a personal project or demo this is nowhere near a problem, but running it for many concurrent users simultaneously could hit them.
 
 ---
 
@@ -119,4 +135,9 @@ The free Groq tier has rate limits. For a personal project or demo this is nowhe
 flask
 groq
 pandas
+google-auth
+google-auth-oauthlib
+google-auth-httplib2
+google-api-python-client
+gunicorn
 ```
