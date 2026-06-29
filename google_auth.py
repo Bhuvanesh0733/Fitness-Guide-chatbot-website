@@ -24,6 +24,7 @@ def _load_secrets():
         return json.loads(raw)["web"]
     with open(CLIENT_SECRETS_FILE) as f:
         return json.load(f)["web"]
+    
 def get_auth_url():
     s=_load_secrets()
     params={
