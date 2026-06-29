@@ -77,6 +77,8 @@ FALLBACK_BLOGS=[
     {"title":"What to Eat Before and After a Workout","link":"https://www.medicalnewstoday.com/articles/322919","source":"Medical News Today"},
 ]
 
+FITNESS_KEYWORDS=["workout","exercise","fitness","muscle","weight","diet","nutrition","protein","cardio","strength","health","fat","calories","training","gym","sleep","recovery","running","yoga","mental health"]
+
 def fetch_blogs():
     articles=[]
     for feed_url in RSS_FEEDS:
@@ -87,10 +89,14 @@ def fetch_blogs():
             ns={"atom":"http://www.w3.org/2005/Atom"}
             items=root.findall(".//item") or root.findall(".//atom:entry",ns)
             source=feed_url.split("/")[2].replace("www.","").replace("feeds.feedburner.com/","").split(".")[0].title()
-            for item in items[:2]:
+            for item in items:
                 title=item.findtext("title") or item.findtext("atom:title",namespaces=ns) or ""
                 link=item.findtext("link") or item.findtext("atom:link",namespaces=ns) or ""
-                if title and link and len(articles)<6:
+                if not title or not link:
+                    continue
+                if not any(k in title.lower() for k in FITNESS_KEYWORDS):
+                    continue
+                if len(articles)<6:
                     articles.append({"title":title.strip(),"link":link.strip(),"source":source})
         except Exception:
             continue
