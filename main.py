@@ -61,10 +61,12 @@ def fit_context_string(fit_data, user_info):
             f"heart rate avg {fit_data.get('heart_rate_avg',0)} bpm.")
 
 RSS_FEEDS=[
-    "https://feeds.feedburner.com/bodybuilding-com/fitness",
-    "https://www.menshealth.com/rss/all.xml/",
-    "https://www.health.com/syndication/rss/fitness",
-    "https://feeds.feedburner.com/muscleandfitnessmagazine"
+    "https://feeds.feedburner.com/WebMD_Health",
+    "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml",
+    "https://www.menshealth.com/rss/all.xml",
+    "https://www.medicalnewstoday.com/rss/wellness.xml",
+    "https://healthline.com/rss/health-news",
+    "https://feeds.webmd.com/rss/podcast/webmd-health-news"
 ]
 FALLBACK_BLOGS=[
     {"title":"5 Best Compound Exercises for Full-Body Strength","link":"https://www.menshealth.com","source":"Men's Health"},
@@ -80,7 +82,7 @@ def fetch_blogs():
     for feed_url in RSS_FEEDS:
         try:
             req=urllib.request.Request(feed_url, headers={"User-Agent":"Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=4) as r:
+            with urllib.request.urlopen(req, timeout=7) as r:
                 root=ET.fromstring(r.read())
             ns={"atom":"http://www.w3.org/2005/Atom"}
             items=root.findall(".//item") or root.findall(".//atom:entry",ns)
