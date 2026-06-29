@@ -7,7 +7,7 @@ import os
 import time
 
 CLIENT_SECRETS_FILE=os.path.join(os.path.dirname(os.path.abspath(__file__)), "client_secrets.json")
-REDIRECT_URI="http://localhost:5000/oauth2callback"
+REDIRECT_URI=os.environ.get("REDIRECT_URI", "http://localhost:5000/oauth2callback")
 SCOPES=[
     "openid",
     "https://www.googleapis.com/auth/userinfo.email",
