@@ -1,10 +1,13 @@
-from google_auth_oauthlib.flow import Flow
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
-import os
+import requests
 import json
+import os
+import time
 
+CLIENT_SECRETS_FILE=os.path.join(os.path.dirname(os.path.abspath(__file__)), "client_secrets.json")
+REDIRECT_URI="http://localhost:5000/oauth2callback"
 SCOPES=[
     "openid",
     "https://www.googleapis.com/auth/userinfo.email",
@@ -14,22 +17,42 @@ SCOPES=[
     "https://www.googleapis.com/auth/fitness.heart_rate.read",
     "https://www.googleapis.com/auth/gmail.send"
 ]
-CLIENT_SECRETS_FILE=os.path.join(os.path.dirname(os.path.abspath(__file__)), "client_secrets.json")
-REDIRECT_URI="http://localhost:5000/oauth2callback"
 
-def make_flow(state=None, code_verifier=None):
-    flow = Flow.from_client_secrets_file(
-        CLIENT_SECRETS_FILE,
-        scopes=SCOPES,
-        state=state,
-        redirect_uri=REDIRECT_URI,
-        autogenerate_code_verifier=True
-    )
+def _load_secrets():
+    with open(CLIENT_SECRETS_FILE) as f:
+        return json.load(f)["web"]
 
-    if code_verifier:
-        flow.code_verifier = code_verifier
+def get_auth_url():
+    s=_load_secrets()
+    params={
+        "client_id":s["client_id"],
+        "redirect_uri":REDIRECT_URI,
+        "response_type":"code",
+        "scope":" ".join(SCOPES),
+        "access_type":"offline",
+        "prompt":"consent"
+    }
+    from urllib.parse import urlencode
+    return "https://accounts.google.com/o/oauth2/v2/auth?"+urlencode(params), s["client_id"]
 
-    return flow
+def exchange_code(code):
+    s=_load_secrets()
+    resp=requests.post("https://oauth2.googleapis.com/token", data={
+        "code":code,
+        "client_id":s["client_id"],
+        "client_secret":s["client_secret"],
+        "redirect_uri":REDIRECT_URI,
+        "grant_type":"authorization_code"
+    })
+    data=resp.json()
+    if "error" in data:
+        raise ValueError(f"Token exchange failed: {data}")
+    return {
+        "token":data["access_token"],
+        "refresh_token":data.get("refresh_token",""),
+        "client_id":s["client_id"],
+        "client_secret":s["client_secret"]
+    }
 
 def creds_from_token(token_dict):
     return Credentials(
@@ -51,10 +74,9 @@ def get_user_info(creds):
     return svc.userinfo().get().execute()
 
 def get_fit_data(creds):
-    import time as _time
     svc=build("fitness","v1",credentials=creds)
-    now_ms=int(_time.time()*1000)
-    start_ms=now_ms - 86400000
+    now_ms=int(time.time()*1000)
+    start_ms=now_ms-86400000
     body={
         "aggregateBy":[
             {"dataTypeName":"com.google.step_count.delta"},

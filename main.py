@@ -1,14 +1,19 @@
 from flask import Flask, request, jsonify, render_template, session, redirect, url_for
 from simple_agent import fitness_agent, get_random_review
 from emailer import generate_email_body, build_html_email
-from google_auth import make_flow, creds_from_token, refresh_if_needed, get_user_info, get_fit_data, send_gmail
+from google_auth import get_auth_url, exchange_code, creds_from_token, refresh_if_needed, get_user_info, get_fit_data, send_gmail
 from groq import Groq
 import urllib.request
 import xml.etree.ElementTree as ET
+import datetime
 import os
 
+os.environ["OAUTHLIB_INSECURE_TRANSPORT"]="1"
+
 app=Flask(__name__, template_folder=os.path.join(os.path.dirname(__file__), "templates"))
-app.secret_key=os.environ.get("FLASK_SECRET", "fitguide-dev-secret-change-me")
+app.secret_key=os.environ.get("FLASK_SECRET", "fitguide-dev-secret-change-me-32chars!")
+app.config["SESSION_COOKIE_SAMESITE"]="Lax"
+app.config["PERMANENT_SESSION_LIFETIME"]=datetime.timedelta(days=1)
 client=Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
 SYSTEM_PROMPT="""You are FitGuide AI, a knowledgeable and friendly fitness coach with memory of the current conversation. You also have access to the user's real fitness data from Google Fit when provided.
@@ -95,37 +100,21 @@ def home():
 
 @app.route("/login")
 def login():
-    flow = make_flow()
-    auth_url, state = flow.authorization_url(
-        access_type="offline",
-        prompt="consent"
-    )
-    session["state"] = state
-    session["code_verifier"] = flow.code_verifier
+    auth_url, _=get_auth_url()
+    session.permanent=True
     return redirect(auth_url)
 
 @app.route("/oauth2callback")
 def oauth2callback():
-    flow = make_flow(
-        session["state"],
-        session["code_verifier"]
-    )
-    flow.fetch_token(
-        authorization_response=request.url
-    )
-    creds = flow.credentials
-    user_info = get_user_info(creds)
-    session["token"] = {
-        "token": creds.token,
-        "refresh_token": creds.refresh_token,
-        "client_id": creds.client_id,
-        "client_secret": creds.client_secret
-    }
-    session["user"] = {
-        "name": user_info.get("name", ""),
-        "email": user_info.get("email", ""),
-        "picture": user_info.get("picture", "")
-    }
+    code=request.args.get("code")
+    if not code:
+        return redirect(url_for("home"))
+    token_dict=exchange_code(code)
+    creds=creds_from_token(token_dict)
+    user_info=get_user_info(creds)
+    session.permanent=True
+    session["token"]=token_dict
+    session["user"]={"name":user_info.get("name",""),"email":user_info.get("email",""),"picture":user_info.get("picture","")}
     return redirect(url_for("home"))
 
 @app.route("/logout")
@@ -212,5 +201,4 @@ def send_reminder():
         return jsonify({"success":False,"message":str(e)}), 500
 
 if __name__=="__main__":
-    os.environ["OAUTHLIB_INSECURE_TRANSPORT"]="1"
     app.run(debug=True)
