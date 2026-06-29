@@ -19,9 +19,11 @@ SCOPES=[
 ]
 
 def _load_secrets():
+    raw=os.environ.get("GOOGLE_CLIENT_SECRETS")
+    if raw:
+        return json.loads(raw)["web"]
     with open(CLIENT_SECRETS_FILE) as f:
         return json.load(f)["web"]
-
 def get_auth_url():
     s=_load_secrets()
     params={
