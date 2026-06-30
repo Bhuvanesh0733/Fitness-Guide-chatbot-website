@@ -2,6 +2,10 @@
 
 A fitness chatbot web app built with Flask, a rule-based keyword agent, Groq's free LLM API (Llama 3.1), Google Fit integration, and Gmail reminders written by the AI itself. Ask it about workouts, nutrition, recovery, or just say "hi" and it figures out what you need.
 
+**Live demo:** [fitness-guide-chatbot-website.onrender.com](https://fitness-guide-chatbot-website.onrender.com)
+
+The Google Sign-In, Fit data, and Gmail reminder features are currently in Google's testing phase, so they only work for approved test accounts while verification is pending. Everything else, the AI chat, the macro calculator, the blog feed, works for anyone. Happy to add you as a test user if you want to try the full flow, just reach out.
+
 ---
 
 ## What it actually does
